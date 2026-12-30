@@ -12,6 +12,7 @@ DogTag_funcs[#DogTag_funcs+1] = function(DogTag)
 
 local L = DogTag.L
 local issecretvalue = DogTag.issecretvalue
+local canformatvalue = DogTag.canformatvalue
 
 DogTag:AddTag("Base", "Alt", {
 	code = IsAltKeyDown,
@@ -237,7 +238,7 @@ DogTag:AddTag("Base", "Hide", {
 	code = C_Secrets and C_Secrets.HasSecretRestrictions() and function(value, ...)
 		local good = true
 		if issecretvalue(value) then
-			if ... == 0 and type(value) == "number" then
+			if ... == 0 and type(value) == "number" and canformatvalue(value) then
 				return C_StringUtil.TruncateWhenZero(value)
 			end
 			return value

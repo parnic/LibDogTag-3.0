@@ -137,6 +137,16 @@ end
 
 DogTag.issecretvalue = _G.issecretvalue or function() return false end
 
+local issecretvalue, hasanysecretcaps = DogTag.issecretvalue, _G.hasanysecretcaps
+local FORMAT_CAP = _G.Enum and _G.Enum.SecretCapability and _G.Enum.SecretCapability.Format
+-- 12.2+: numeric formatters reject secrets that lack the Format capability.
+function DogTag.canformatvalue(value)
+	if not (hasanysecretcaps and FORMAT_CAP) or not issecretvalue(value) then
+		return true
+	end
+	return hasanysecretcaps(value, FORMAT_CAP)
+end
+
 local function sortStringList(s)
 	if not s then
 		return nil

@@ -11,6 +11,7 @@ DogTag_funcs[#DogTag_funcs+1] = function(DogTag)
 
 local L = DogTag.L
 local issecretvalue = DogTag.issecretvalue
+local canformatvalue = DogTag.canformatvalue
 
 local shortNumberOptions = {
 	breakpointData = {
@@ -62,6 +63,9 @@ local FormatShort = C_Secrets and C_Secrets.HasSecretRestrictions() and
 -- Don't use AbbreviateNumbers only for secrets since this causes format to
 -- flip/flop between the two as values gain or lose secret status.
 function(value)
+	if not canformatvalue(value) then
+		return ("%.0f"):format(value)
+	end
 	return AbbreviateNumbers(value, shortNumberOptions)
 end or
 function(value)
@@ -109,6 +113,9 @@ local FormatVeryShort = C_Secrets and C_Secrets.HasSecretRestrictions() and
 -- Don't use AbbreviateNumbers only for secrets since this causes format to
 -- flip/flop between the two as values gain or lose secret status.
 function(value)
+	if not canformatvalue(value) then
+		return ("%.0f"):format(value)
+	end
 	return AbbreviateNumbers(value, veryShortNumberOptions)
 end or
 function(value)
@@ -599,7 +606,7 @@ local t = {}
 DogTag:AddTag("Base", "SeparateDigits", {
 	code = function(number, thousands, decimal)
 		if issecretvalue(number) then
-			if thousands == LARGE_NUMBER_SEPERATOR and decimal == DECIMAL_SEPERATOR then
+			if thousands == LARGE_NUMBER_SEPERATOR and decimal == DECIMAL_SEPERATOR and canformatvalue(number) then
 				return BreakUpLargeNumbers(number)
 			end
 			return number
